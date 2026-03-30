@@ -1,0 +1,32 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Force LF line endings for these file types
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.css   text eol=lf
+*.mjs   text eol=lf
+*.mjsx  text eol=lf
+
+# Keep binary files as-is
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.svg  binary
+*.pdf  binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
+
+# Windows-specific scripts
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Deny these files from being normalized
+.gitattributes text
+.gitignore text
