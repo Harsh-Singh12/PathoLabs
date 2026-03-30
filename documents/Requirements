@@ -1,0 +1,268 @@
+# Lab Report Management System (LRMS)
+
+## Software Requirements Specification (SRS)
+
+**Version:** 1.0  
+**Status:** Draft  
+**Date:** March 28, 2026  
+**Platform:** Web Application
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+This document defines the functional and non-functional requirements for the Lab Report Management System (LRMS) — a web application that enables laboratory staff to register patients, select and configure diagnostic tests, enter results, generate professional PDF reports, and manage report workflows efficiently.
+
+### 1.2 Scope
+The system will serve diagnostic laboratory operators who need to:
+- Register patients and maintain patient records
+- Select from a catalogue of diagnostic tests
+- Enter test results and generate formatted PDF reports
+- Save pending (draft) reports for later completion
+- Print or download finalized reports
+- View daily income summaries and completed report records
+- Support multiple simultaneous operator sessions without data collision
+
+### 1.3 Definitions & Abbreviations
+
+| Term / Abbreviation | Definition |
+|---------------------|------------|
+| LRMS | Lab Report Management System |
+| Operator / User | Authenticated laboratory staff member using the system |
+| Patient | Individual for whom a diagnostic test report is created |
+| Test | A specific diagnostic examination (e.g., CBC, LFT, blood glucose) |
+| Report | A generated PDF document containing patient info and test results |
+| Pending Report | A saved-but-incomplete report (draft state) |
+| Session | An authenticated login instance of an operator |
+
+---
+
+## 2. Overall System Description
+
+### 2.1 Product Perspective
+The LRMS is a standalone web application intended for use within a diagnostic laboratory environment. It replaces or supplements manual report generation with a digital workflow, reducing errors and improving report turnaround time.
+
+### 2.2 User Classes
+- **Laboratory Operator:** Creates patient records, selects tests, enters results, and generates/prints reports
+- **Lab Administrator (future scope):** May manage test catalogues, user accounts, and billing data
+
+### 2.3 Assumptions & Constraints
+- The system must support multiple concurrent operator sessions from different devices or browser tabs
+- Each session must be fully isolated — results entered in one session must not affect another session's active report
+- Internet connectivity is assumed for web-based access; offline mode is out of scope for v1
+- PDF generation must be done server-side or via a reliable client-side library
+
+---
+
+## 3. Functional Requirements
+
+### 3.1 Authentication & Session Management
+
+| Req. ID | Requirement Description | Priority | Notes |
+|---------|------------------------|----------|-------|
+| AUTH-01 | The system shall allow operators to register with a unique username/email and password | High | Email verification recommended |
+| AUTH-02 | The system shall authenticate operators via username/email and password login | High | |
+| AUTH-03 | The system shall support simultaneous login sessions for the same operator account from different devices or browser tabs | High | Each session maintains its own isolated working state |
+| AUTH-04 | Session data (active report drafts) shall be scoped to the individual session and must not be shared or mixed across concurrent sessions of the same account | High | Prevents data collision across tabs/devices |
+| AUTH-05 | The system shall support secure logout, which terminates the active session | High | |
+| AUTH-06 | Sessions shall expire after a configurable inactivity period | Medium | Recommended: 30–60 min inactivity timeout |
+
+### 3.2 Patient Registration
+
+| Req. ID | Requirement Description | Priority | Notes |
+|---------|------------------------|----------|-------|
+| PAT-01 | The system shall provide a patient registration form with fields: full name, age/date of birth, gender, contact number, and referring doctor | High | Additional fields can be configured |
+| PAT-02 | Each registered patient shall receive a unique system-generated patient ID | High | Used to link reports to patient |
+| PAT-03 | The system shall allow searching for existing patients by name, ID, or phone number | High | Avoids duplicate registrations |
+| PAT-04 | The system shall allow editing patient details after registration | Medium | |
+
+### 3.3 Test Selection
+
+| Req. ID | Requirement Description | Priority | Notes |
+|---------|------------------------|----------|-------|
+| TEST-01 | The system shall maintain a catalogue of diagnostic tests (e.g., CBC, LFT, Blood Glucose, Urine Analysis, Lipid Profile) | High | Admin-configurable test list |
+| TEST-02 | An operator shall be able to select one or more tests for a patient report | High | Multi-test reports supported |
+| TEST-03 | Each test shall have a configurable set of result fields (parameter name, unit, reference range) | High | Allows structured data entry per test type |
+| TEST-04 | The system shall display appropriate input fields for each selected test | High | Dynamic form rendering based on test selection |
+| TEST-05 | The system shall allow flagging of out-of-range values automatically | Medium | H/L indicators on report PDF |
+
+### 3.4 Result Entry & Report Creation
+
+| Req. ID | Requirement Description | Priority | Notes |
+|---------|------------------------|----------|-------|
+| RPT-01 | The system shall provide a structured form for entering test result values for each selected test | High | |
+| RPT-02 | The system shall allow an operator to save a report as a draft (pending) at any point | High | |
+| RPT-03 | The system shall allow an operator to finalize and submit a completed report | High | Triggers PDF generation |
+| RPT-04 | The system shall generate a formatted PDF report upon finalization, including: lab name/logo, patient details, test results table, reference ranges, and date/time | High | PDF layout configurable |
+| RPT-05 | The system shall allow the operator to download the PDF report | High | |
+| RPT-06 | The system shall allow the operator to print the PDF report directly from the application | High | Browser print dialog or print preview |
+| RPT-07 | A finalized report shall be locked for editing to preserve integrity | Medium | Admin override may be supported |
+
+### 3.5 Pending (Draft) Report Management
+
+| Req. ID | Requirement Description | Priority | Notes |
+|---------|------------------------|----------|-------|
+| DFT-01 | The system shall retain saved draft reports for a minimum of 10 days from the date of creation | High | Auto-deletion after 10 days |
+| DFT-02 | The system shall display all active draft reports in a pending reports queue, accessible to the operator | High | Sorted by creation date |
+| DFT-03 | An operator shall be able to resume and complete any pending report | High | |
+| DFT-04 | The system shall visually indicate the age of each pending report (e.g., '3 days ago') | Medium | Helps prioritize old drafts |
+| DFT-05 | The system shall notify the operator if a pending report is approaching expiry (e.g., 2 days remaining) | Low | Optional push/email notification |
+
+### 3.6 Dashboard & Reporting Summary
+
+| Req. ID | Requirement Description | Priority | Notes |
+|---------|------------------------|----------|-------|
+| DASH-01 | The system shall display a list of reports completed in the last 1–2 days on the dashboard | High | Configurable time window |
+| DASH-02 | The system shall display the total income/revenue generated for the current day and previous day | High | Based on test fees linked to completed reports |
+| DASH-03 | Each report entry in the dashboard shall show: patient name, test(s) performed, time of completion, and amount charged | Medium | |
+| DASH-04 | The system shall provide a summary count of: pending reports, completed reports today, and total patients registered today | Medium | KPI cards on dashboard |
+
+---
+
+## 4. Multi-Session Isolation Requirement (Critical)
+
+This is a critical system requirement. When the same operator account is logged in from multiple locations (e.g., 3 different browser tabs or devices), each session must operate independently:
+
+- **Session A, Session B, and Session C** may each have an active report in progress simultaneously
+- **Data entered in Session A must not appear in or affect Session B or Session C**
+- **All three reports can be saved independently** as pending drafts or finalized concurrently
+- The server must assign a unique session token to each login instance and scope all draft data to that token
+
+**Recommended implementation:** Use server-side session IDs (JWT or server-stored session) combined with a per-session working draft store (e.g., Redis or database scoped by session ID).
+
+---
+
+## 5. Non-Functional Requirements
+
+### 5.1 Performance
+- PDF generation shall complete within 5 seconds for a standard single-test report
+- Page load time for the main dashboard shall not exceed 3 seconds on a standard broadband connection
+- The system shall support at least 50 concurrent operator sessions without degradation
+
+### 5.2 Security
+- All data transmission shall use HTTPS/TLS encryption
+- Passwords shall be stored using a strong hashing algorithm (e.g., bcrypt, Argon2)
+- Session tokens shall be invalidated on logout or expiry
+- Patient data shall be stored securely in compliance with applicable data privacy regulations
+
+### 5.3 Usability
+- The interface shall be responsive and usable on both desktop browsers and mobile devices
+- The report form shall auto-save draft data locally every 60 seconds to prevent data loss
+- Error messages shall be descriptive and actionable
+
+### 5.4 Availability & Reliability
+- The system shall target 99.5% uptime during operational hours
+- Pending reports shall be persisted in a reliable database with backup, not in-memory storage
+
+---
+
+## 6. Technical Stack (Suggested)
+
+| Component | Technology |
+|-----------|------------|
+| Frontend | React.js / Vue.js |
+| Backend | Node.js (Express) / Python (Django/Flask) |
+| Database | PostgreSQL / MySQL |
+| PDF Generation | jsPDF, PDFKit, or similar |
+| Authentication | JWT tokens / Session-based |
+| Session Store | Redis (for multi-session isolation) |
+| Hosting | Cloud (AWS/Azure) or On-premise |
+
+---
+
+## 7. Database Schema Overview
+
+### Users Table
+- id, email, password_hash, name, created_at, updated_at
+
+### Patients Table
+- id, user_id, name, age, gender, contact, address, referring_doctor, created_at
+
+### Tests Table
+- id, name, parameters (JSON), reference_ranges (JSON), price (decimal)
+
+### Reports Table
+- id, user_id, session_id, patient_id, status, tests_selected (JSON), results (JSON), created_at, updated_at
+
+### Income Table
+- id, user_id, amount, report_id, date
+
+---
+
+## 8. User Stories
+
+### As a Lab Technician:
+- I want to register patients so I can maintain their records
+- I want to select multiple tests for a patient so I can conduct comprehensive analysis
+- I want to save incomplete reports as drafts so I can complete them later
+- I want to download reports as PDF so I can provide physical copies to patients
+
+### As a Lab Owner/Admin:
+- I want to view total income so I can track business performance
+- I want to see pending reports so I can ensure timely completion
+- I want multi-user support so multiple technicians can work simultaneously
+
+### As a System:
+- I want to auto-save drafts so no data is lost
+- I want to isolate sessions so reports don't get mixed between devices
+- I want to clean up old data so storage is managed efficiently
+
+---
+
+## 9. High-Level System Workflow
+
+The primary end-to-end workflow for creating a lab report is:
+
+1. **Operator logs in** → authenticated session created
+2. **Operator registers a new patient** or searches for an existing patient
+3. **Operator selects one or more diagnostic tests**
+4. **System renders the result entry form** for each selected test
+5. **Operator enters test results.** May save as draft (pending) or finalize
+6. **On finalization:** System generates and stores the PDF report
+7. **Operator downloads and/or prints** the PDF
+8. **Dashboard updates** with completed report, income totals, and KPIs
+
+---
+
+## 10. Out of Scope (Version 1.0)
+
+- Online patient portal (patients viewing their own reports)
+- Integration with external HIS/LIS systems
+- Multi-branch / multi-lab management
+- Automated billing and invoicing
+- Offline mode (no internet access)
+- Admin panel for test catalogue management (deferred to v1.1)
+
+---
+
+## 11. Open Questions & Decisions Needed
+
+| # | Question | Owner / Decision Needed |
+|---|----------|-------------------------|
+| 1 | What is the maximum number of tests that can be added to a single patient report? | Product Owner |
+| 2 | Should each test have a configurable price/fee for income calculation? | Product Owner |
+| 3 | Should pending reports be visible only to the creating operator or to all operators? | Product Owner |
+| 4 | What is the desired PDF format/template? (lab logo, header, footer, watermark?) | Lab Admin |
+| 5 | Should the system support role-based access (e.g., operator vs. admin)? | Product Owner |
+| 6 | What is the target deployment environment? (cloud, on-premise, shared hosting?) | Technical Lead |
+
+---
+
+## 12. Acceptance Criteria
+
+- [ ] User can register and login securely (AUTH-01, AUTH-02)
+- [ ] User can log in from multiple devices simultaneously (AUTH-03)
+- [ ] Sessions are isolated - no data mixing between concurrent logins (AUTH-04)
+- [ ] User can register a new patient with required fields (PAT-01)
+- [ ] Each patient receives a unique ID (PAT-02)
+- [ ] User can search existing patients (PAT-03)
+- [ ] User can select multiple tests for a patient (TEST-02)
+- [ ] User can enter results with reference ranges (TEST-03, RPT-01)
+- [ ] User can save report as draft (RPT-02, DFT-01)
+- [ ] User can finalize and download report as PDF (RPT-03, RPT-04, RPT-05)
+- [ ] User can print report directly (RPT-06)
+- [ ] Draft reports preserved for at least 10 days (DFT-01)
+- [ ] Dashboard shows completed reports from last 1-2 days (DASH-01)
+- [ ] Dashboard displays total income summary (DASH-02)
+- [ ] Dashboard shows KPI counts (DASH-04)
